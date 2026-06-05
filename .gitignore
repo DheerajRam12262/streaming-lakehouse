@@ -1,0 +1,55 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.python-version
+
+# --- Tooling caches ---
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.sqlfluff_cache/
+
+# --- Secrets / local env (NEVER commit real creds) ---
+.env
+*.env
+!.env.example
+
+# --- Data: raw + generated lake artifacts are NEVER committed ---
+# Only tiny, deterministic fixtures under data/fixtures/ are tracked.
+data/raw/
+data/lake/
+data/checkpoints/
+data/sample/*.parquet
+data/warehouse/
+*.duckdb
+*.duckdb.wal
+
+# --- Spark / Delta local artifacts ---
+spark-warehouse/
+metastore_db/
+derby.log
+_delta_log/
+
+# --- dbt ---
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+profiles.yml
+
+# --- Dagster ---
+orchestration/.dagster_home/
+tmp_dagster*/
+
+# --- OS / editor ---
+.DS_Store
+.idea/
+.vscode/
+*.swp

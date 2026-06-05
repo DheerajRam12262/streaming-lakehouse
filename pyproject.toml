@@ -1,0 +1,110 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "streaming-lakehouse"
+version = "0.1.0"
+description = "Idempotent, contract-enforced streaming medallion lakehouse (Redpanda -> Spark -> Delta -> dbt)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Dheeraj Lagudu" }]
+keywords = ["data-engineering", "streaming", "lakehouse", "delta", "spark", "dbt", "kafka"]
+
+# --- Core deps: pure-Python, no JVM. These run anywhere (incl. CI lint/type/test).
+dependencies = [
+  "pydantic>=2.6",
+  "jsonschema>=4.21",
+  "pyyaml>=6.0",
+  "pandas>=2.1",
+  "pyarrow>=15.0",
+  "duckdb>=0.10",
+  "typer>=0.12",
+  "rich>=13.7",
+]
+
+[project.optional-dependencies]
+# Streaming / JVM runtime (needs Java). Installed in the Spark image and the CI integration job.
+spark = [
+  "pyspark==3.5.1",
+  "delta-spark==3.2.0",
+]
+stream = [
+  "confluent-kafka>=2.3",
+]
+# Data-quality + transforms + orchestration. Heavier; not needed for the unit-test layer.
+quality = [
+  "great-expectations>=0.18,<1.0",
+]
+orchestration = [
+  "dagster>=1.7",
+  "dagster-webserver>=1.7",
+]
+# Gold layer / queryable marts. dbt-duckdb runs in CI without a warehouse or JVM.
+dbt = [
+  "dbt-core>=1.7",
+  "dbt-duckdb>=1.7",
+]
+dev = [
+  "pytest>=8.0",
+  "pytest-cov>=4.1",
+  "ruff>=0.4",
+  "mypy>=1.9",
+  "sqlfluff>=3.0",
+  "pre-commit>=3.6",
+  "types-pyyaml>=6.0",
+  "types-jsonschema>=4.21",
+]
+
+[project.scripts]
+slh = "streaming_lakehouse.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# ----------------------------------------------------------------------------
+# Lint / format
+# ----------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "C4", "SIM", "RUF"]
+# Spark transform code legitimately reuses DataFrame names; B008 fights typer.
+ignore = ["B008"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["streaming_lakehouse"]
+
+# ----------------------------------------------------------------------------
+# Types
+# ----------------------------------------------------------------------------
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+ignore_missing_imports = true   # pyspark/confluent_kafka/great_expectations ship partial stubs
+files = ["src", "tests"]
+# pyspark is only present in the JVM extra; don't fail type-check when it's absent.
+[[tool.mypy.overrides]]
+module = ["pyspark.*", "delta.*", "confluent_kafka.*", "great_expectations.*", "dagster.*"]
+ignore_missing_imports = true
+
+# ----------------------------------------------------------------------------
+# Tests
+# ----------------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = [
+  "spark: requires a local JVM + pyspark (run in CI integration job, skipped otherwise)",
+  "integration: requires the docker-compose stack (Redpanda/MinIO/Trino) to be up",
+]
+
+[tool.coverage.run]
+source = ["streaming_lakehouse"]
+branch = true

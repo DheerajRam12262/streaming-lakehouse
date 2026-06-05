@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://streaming-lakehouse/contracts/trip_event/v1",
+  "title": "TripEvent",
+  "description": "A single completed taxi trip, emitted as an event. Models the NYC TLC yellow-taxi schema. The producer guarantees `event_id` is stable per trip so re-deliveries dedup to one row downstream.",
+  "type": "object",
+  "x-contract": {
+    "version": 1,
+    "owner": "data-platform",
+    "natural_key": ["event_id"],
+    "event_time_field": "event_ts",
+    "partition_fields": ["pickup_date"],
+    "evolution_policy": "additive-only; backward-compatible (see contracts/CONTRACT.md)"
+  },
+  "required": [
+    "schema_version",
+    "event_id",
+    "event_ts",
+    "vendor_id",
+    "pickup_datetime",
+    "dropoff_datetime",
+    "pu_location_id",
+    "do_location_id"
+  ],
+  "properties": {
+    "schema_version": {
+      "description": "Contract major version this record was produced against.",
+      "type": "integer",
+      "const": 1
+    },
+    "event_id": {
+      "description": "Stable natural key for the trip. Used for idempotent MERGE/dedup.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "event_ts": {
+      "description": "Wall-clock time the event was emitted (RFC 3339). Drives watermarking / late-data handling.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "vendor_id": {
+      "description": "TPEP provider. 1=Creative Mobile, 2=Curb/VeriFone.",
+      "type": "integer",
+      "enum": [1, 2]
+    },
+    "pickup_datetime": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "dropoff_datetime": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "passenger_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9
+    },
+    "trip_distance": {
+      "description": "Trip distance in miles as reported by the taximeter.",
+      "type": "number",
+      "minimum": 0
+    },
+    "pu_location_id": {
+      "description": "TLC Taxi Zone where the meter was engaged.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 265
+    },
+    "do_location_id": {
+      "description": "TLC Taxi Zone where the meter was disengaged.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 265
+    },
+    "payment_type": {
+      "description": "1=Credit, 2=Cash, 3=No charge, 4=Dispute, 5=Unknown, 6=Voided.",
+      "type": "integer",
+      "enum": [1, 2, 3, 4, 5, 6]
+    },
+    "fare_amount": {
+      "description": "Time-and-distance fare in USD.",
+      "type": "number"
+    },
+    "tip_amount": {
+      "type": "number",
+      "minimum": 0
+    },
+    "tolls_amount": {
+      "type": "number",
+      "minimum": 0
+    },
+    "total_amount": {
+      "description": "Total charged to the passenger in USD (excludes cash tips).",
+      "type": "number"
+    }
+  },
+  "additionalProperties": true
+}

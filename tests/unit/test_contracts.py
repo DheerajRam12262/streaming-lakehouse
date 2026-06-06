@@ -36,6 +36,7 @@ def _valid_record() -> dict[str, object]:
 
 # ---- JSON-Schema validation ----------------------------------------------------------------
 
+
 def test_valid_record_passes_schema_and_model() -> None:
     rec = _valid_record()
     assert validate_record(rec).ok
@@ -72,6 +73,7 @@ def test_additive_extra_field_is_tolerated() -> None:
 
 
 # ---- Evolution / backward-compatibility ----------------------------------------------------
+
 
 def test_adding_optional_property_is_compatible() -> None:
     old = load_schema(1)

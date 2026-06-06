@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Fast gate: lint, types, unit tests, and the gold build — no JVM, runs in ~1 min.
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install (core + dev + dbt)
+        run: pip install -e ".[dev,dbt]"
+      - name: Ruff lint
+        run: ruff check src tests ingestion scripts
+      - name: Ruff format check
+        run: ruff format --check src tests ingestion scripts
+      - name: Mypy (strict)
+        run: mypy
+      - name: SQLFluff
+        run: sqlfluff lint dbt/models dbt/tests
+      - name: Unit tests
+        run: pytest -m "not spark and not integration" --cov=streaming_lakehouse --cov-report=term-missing
+      - name: dbt build (gold marts + tests on the fixture)
+        working-directory: dbt
+        run: dbt build --profiles-dir .
+
+  # Heavier gate: the Spark + Delta idempotency / DLQ proof on a real JVM.
+  spark:
+    runs-on: ubuntu-latest
+    env:
+      # Java 17 module access required by Spark 3.5 when pyspark launches the JVM in-process.
+      JAVA_TOOL_OPTIONS: >-
+        --add-opens=java.base/java.lang=ALL-UNNAMED
+        --add-opens=java.base/java.nio=ALL-UNNAMED
+        --add-opens=java.base/sun.nio.ch=ALL-UNNAMED
+        --add-opens=java.base/java.util=ALL-UNNAMED
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Cache Spark connector jars (ivy)
+        uses: actions/cache@v4
+        with:
+          path: ~/.ivy2
+          key: ivy-${{ hashFiles('pyproject.toml') }}
+      - name: Install (core + spark + dev)
+        run: pip install -e ".[spark,dev]"
+      - name: Idempotency + DLQ proof (Spark/Delta)
+        run: pytest -m spark -p no:cacheprovider -v

@@ -16,6 +16,7 @@ keywords = ["data-engineering", "streaming", "lakehouse", "delta", "spark", "dbt
 dependencies = [
   "pydantic>=2.6",
   "jsonschema>=4.21",
+  "rfc3339-validator>=0.1.4",  # makes jsonschema actually enforce `format: date-time`
   "pyyaml>=6.0",
   "pandas>=2.1",
   "pyarrow>=15.0",

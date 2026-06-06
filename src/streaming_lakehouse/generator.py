@@ -154,5 +154,5 @@ def _corrupt(ev: dict[str, Any], rng: random.Random) -> dict[str, Any]:
     elif kind == "missing":
         bad.pop("dropoff_datetime", None)  # required
     else:
-        bad["trip_distance"] = "not-a-number"  # type error
+        bad["event_ts"] = "not-a-timestamp"  # required field, unparseable -> DLQ
     return bad

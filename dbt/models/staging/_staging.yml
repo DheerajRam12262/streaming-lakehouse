@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: stg_trips
+    description: >
+      Typed trip grain derived from the silver layer (parquet fixture in CI). One row per trip;
+      event_id is the natural key carried through from the contract.
+    columns:
+      - name: event_id
+        description: Natural key for the trip (stable across re-deliveries).
+        data_tests:
+          - not_null
+          - unique
+      - name: pu_location_id
+        description: TLC taxi zone where the meter engaged.
+        data_tests:
+          - not_null
+      - name: pickup_date
+        data_tests:
+          - not_null
+      - name: vendor_id
+        data_tests:
+          - accepted_values:
+              values: [1, 2]

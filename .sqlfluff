@@ -1,0 +1,22 @@
+[sqlfluff]
+# Lint dbt models without spinning up the dbt templater: the jinja templater + dbt builtins
+# stub ref()/source()/var()/config() so structure is checked fast in CI and pre-commit.
+templater = jinja
+dialect = duckdb
+max_line_length = 100
+exclude_rules = ST06, RF04, AM04, RF01
+
+[sqlfluff:templater:jinja]
+apply_dbt_builtins = true
+
+[sqlfluff:indentation]
+tab_space_size = 4
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.identifiers]
+capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = lower

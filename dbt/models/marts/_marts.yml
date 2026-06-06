@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: fct_trips_daily
+    description: Daily trip volume, revenue, and quality metrics. One row per pickup_date.
+    columns:
+      - name: pickup_date
+        data_tests:
+          - not_null
+          - unique
+      - name: num_trips
+        description: Trips completed that day.
+        data_tests:
+          - not_null
+
+  - name: fct_zone_hourly
+    description: Trip demand per pickup zone per hour. Grain = (pu_location_id, pickup_hour).
+    columns:
+      - name: pu_location_id
+        data_tests:
+          - not_null
+      - name: pickup_hour
+        data_tests:
+          - not_null
+
+  - name: feature_zone_profile
+    description: >
+      ML feature mart keyed by pickup zone. One row per zone with demand and behavioural
+      features (avg fare/distance/passengers, tip_rate). Join on zone_id at serving time.
+    columns:
+      - name: zone_id
+        description: Pickup TLC taxi zone (natural key of the feature row).
+        data_tests:
+          - not_null
+          - unique
+      - name: trips
+        data_tests:
+          - not_null
+      - name: tip_rate
+        description: Share of zone trips that were tipped, in [0, 1].
+        data_tests:
+          - not_null

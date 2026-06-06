@@ -1,0 +1,23 @@
+name: "streaming_lakehouse"
+version: "0.1.0"
+config-version: 2
+profile: "streaming_lakehouse"
+
+model-paths: ["models"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+# In the full stack, staging reads the SILVER Delta table. For the deterministic CI build it
+# reads the committed parquet fixture via DuckDB's read_parquet (see models/staging/stg_trips.sql).
+vars:
+  # path is relative to the dbt working dir (we run `dbt` from dbt/)
+  trips_source: "../data/fixtures/trips_sample.parquet"
+
+models:
+  streaming_lakehouse:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

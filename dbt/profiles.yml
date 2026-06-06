@@ -1,0 +1,9 @@
+# Committed on purpose: DuckDB target only, no credentials. The gold warehouse is a local file
+# (gitignored). A Spark/Trino target for the full Delta lake is added in Phase 6.
+streaming_lakehouse:
+  target: duckdb
+  outputs:
+    duckdb:
+      type: duckdb
+      path: "gold.duckdb"
+      threads: 4

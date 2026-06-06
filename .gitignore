@@ -42,7 +42,7 @@ _delta_log/
 dbt/target/
 dbt/dbt_packages/
 dbt/logs/
-profiles.yml
+# dbt/profiles.yml is committed on purpose — it only points at a local DuckDB file, no secrets.
 
 # --- Dagster ---
 orchestration/.dagster_home/
